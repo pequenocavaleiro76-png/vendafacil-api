@@ -48,32 +48,4 @@ def receber_sms():
     d = request.json
     texto = str(d.get("mensagem", "")) + " " + str(d.get("text", "")) + " " + str(d.get("message", ""))
     m_valor = re.search(r'(\d+)\s*MT', texto)
-    m_num = re.search(r'(84\d{7}|85\d{7}|86\d{7}|87\d{7})', texto)
-    if not m_valor or not m_num:
-        return jsonify({"status": "ignorado", "texto": texto})
-    valor = float(m_valor.group(1))
-    numero = m_num.group(1)
-    conn = sqlite3.connect(DB)
-    c = conn.cursor()
-    c.execute("SELECT id, numero_recebe, pacote FROM pedidos WHERE numero_pagou=? AND preco=? AND status='PENDENTE' ORDER BY id DESC LIMIT 1", (numero, valor))
-    r = c.fetchone()
-    if r:
-        c.execute("UPDATE pedidos SET status='PAGO - ENVIAR MB' WHERE id=?", (r[0],))
-        conn.commit()
-        conn.close()
-        return jsonify({"status": "sucesso", "acao": f"Enviar {r[2]} para {r[1]}"})
-    conn.close()
-    return jsonify({"status": "sem_pedido", "valor": valor, "numero": numero})
-
-@app.route('/api/pedidos')
-def ver_pedidos():
-    conn = sqlite3.connect(DB)
-    c = conn.cursor()
-    c.execute("SELECT * FROM pedidos ORDER BY id DESC LIMIT 20")
-    rows = c.fetchall()
-    conn.close()
-    return jsonify(rows)
-
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    m_num = re.search(r
